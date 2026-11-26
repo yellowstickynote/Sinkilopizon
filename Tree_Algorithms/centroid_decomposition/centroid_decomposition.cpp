@@ -1,43 +1,33 @@
 struct CentroidDecomposition {
-    vector<set<int>> tree;
-    vector<int> dad;
-    vector<int> sub;
+    const vector<vector<int>>& adj;
+    vector<int> dad, sub;
+    vector<char> vis;
 
-    CentroidDecomposition(vector<set<int>> &tree) : tree(tree) {
-        int n=tree.size();
-        dad.resize(n);
-        sub.resize(n);
-        build(0,-1);
+    CentroidDecomposition(const vector<vector<int>>& adj)
+        : adj(adj), dad(adj.size(), -1), sub(adj.size()), vis(adj.size(), 0) {
+        if (!adj.empty()) build(0, -1);
     }
 
-    void build(int u,int p){
-        int n=dfs(u,p);
-        int centroid=dfs(u,p,n);
-        if(p==-1) p=centroid;
-        dad[centroid]=p;
-
-        vector<int> neighbors(tree[centroid].begin(),tree[centroid].end());
-        for(auto v:neighbors){
-            tree[centroid].erase(v);
-            tree[v].erase(centroid);
-            build(v,centroid);
-        }
-    }
-
-    int dfs(int u,int p){
-        sub[u]=1;
-        for(auto v:tree[u])
-            if(v!=p) sub[u]+=dfs(v,u);
+    int dfs(int u, int p) {
+        sub[u] = 1;
+        for (int v : adj[u])
+            if (v != p && !vis[v]) sub[u] += dfs(v, u);
         return sub[u];
     }
 
-    int dfs(int u,int p,int n){
-        for(auto v:tree[u])
-            if(v!=p && sub[v]>n/2) return dfs(v,u,n);
+    int centroid(int u, int p, int n) {
+        for (int v : adj[u])
+            if (v != p && !vis[v] && sub[v] > n / 2) return centroid(v, u, n);
         return u;
     }
 
-    int operator[](int i){
-        return dad[i];
+    void build(int u, int p) {
+        int c = centroid(u, -1, dfs(u, -1));
+        dad[c] = p;
+        vis[c] = 1;
+        for (int v : adj[c])
+            if (!vis[v]) build(v, c);
     }
+
+    int operator[](int i) const { return dad[i]; }
 };

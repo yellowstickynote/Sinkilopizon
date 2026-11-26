@@ -13,11 +13,12 @@ decompose over centroids. Nodes are 0-based.
 
 | Member | Effect |
 |--------|--------|
-| `CentroidDecomposition(tree)` | Build from an adjacency list `vector<set<int>>` (rooted internally at 0). |
-| `dad[u]` | Parent of `u` in the centroid tree (root's parent is itself). |
+| `CentroidDecomposition(adj)` | Build from an adjacency list `const vector<vector<int>>&` (rooted internally at 0). |
+| `dad[u]` | Parent of `u` in the centroid tree (`-1` for the root centroid). |
 | `operator[](u)` | Same as `dad[u]`. |
 
 ## Notes
 
-- Takes the tree **by value** as `vector<set<int>>` and mutates its copy while peeling centroids; your original is untouched.
-- `sub` holds subtree sizes computed during the build.
+- Takes the tree by **`const` reference** (`const vector<vector<int>>&`) without copying or mutating it.
+- Uses `vis` (`vector<char>`) to mark removed centroids in `O(1)` instead of erasing edges.
+- `sub` holds temporary subtree sizes computed during the build.
